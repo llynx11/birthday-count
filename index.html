@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Countdown ✨</title>
+
+    <!-- ========================================================
+         1. CSS: UNTUK DESAIN ESTETIK & ANIMASI (DARK MODE)
+         ======================================================== -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0b0c10; /* Warna hitam pekat estetik */
+            color: #c5c6c7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* Wadah Utama */
+        .container {
+            text-align: center;
+            z-index: 10;
+            background: rgba(26, 26, 38, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.5s ease;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #66fcf1; /* Warna cyan neon */
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(102, 252, 241, 0.3);
+        }
+
+        /* Desain Kotak Angka Mundur */
+        .countdown-box {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .box {
+            background: #1f2833;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 80px;
+            border-bottom: 3px solid #66fcf1;
+        }
+
+        .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+            display: block;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: #45f3ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Pesan Kejutan (Sembunyi dulu sebelum waktunya) */
+        #surprise-msg {
+            display: none;
+            font-size: 2.5rem;
+            color: #ff4b91;
+            font-weight: bold;
+            animation: popUp 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            text-shadow: 0 0 20px rgba(255, 75, 145, 0.5);
+        }
+
+        @keyframes popUp {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Canvas untuk Efek Kembang Api */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas Kembang Api -->
+    <canvas id="fireworksCanvas"></canvas>
+
+    <!-- ========================================================
+         2. HTML: KERANGKA UTAMA KONTEN
+         ======================================================== -->
+    <div class="container" id="mainContainer">
+        <h1 id="title">Menuju Hari Spesialmu... ⏳</h1>
+        
+        <div class="countdown-box" id="timerBoxes">
+            <div class="box"><span class="number" id="days">00</span><span class="label">Hari</span></div>
+            <div class="box"><span class="number" id="hours">00</span><span class="label">Jam</span></div>
+            <div class="box"><span class="number" id="minutes">00</span><span class="label">Menit</span></div>
+            <div class="box"><span class="number" id="seconds">00</span><span class="label">Detik</span></div>
+        </div>
+
+        <!-- Pesan yang muncul otomatis saat waktu habis -->
+        <div id="surprise-msg">
+            Selamat Ulang Tahun! 🥳✨<br>
+            <span style="font-size: 1.2rem; color: #fff; font-weight: normal;">Semoga harimu penuh kebahagiaan! ❤️</span>
+        </div>
+    </div>
+
+    <!-- ========================================================
+         3. JAVASCRIPT: LOGIKA HITUNG MUNDUR & EFEK VISUAL
+         ======================================================== -->
+    <script>
+        // TIPS KONTEN: Atur waktu tujuan di bawah ini (Format: Tahun-Bulan-Tanggal Jam:Menit:Detik)
+        // Biar cepat dites untuk record, atur waktunya 10 detik ke depan dari jam sekarang!
+        const targetDate = new Date(new Date().getTime() + 10000); // Otomatis 10 detik dari sekarang untuk demo
+
+        const countdownInterval = setInterval(() => {
+            const now = new Date().getTime();
+            const difference = targetDate - now;
+
+            // Perhitungan waktu Matematika sederhana
+            const d = Math.floor(difference / (1000 * 60 * 60 * 24));
+            const h = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((difference % (1000 * 60)) / 1000);
+
+            // Masukkan angka ke HTML
+            document.getElementById('days').innerText = d < 10 ? '0' + d : d;
+            document.getElementById('hours').innerText = h < 10 ? '0' + h : h;
+            document.getElementById('minutes').innerText = m < 10 ? '0' + m : m;
+            document.getElementById('seconds').innerText = s < 10 ? '0' + s : s;
+
+            // JIKA WAKTU HABIS (Waktunya Selebrasi!)
+            if (difference < 0) {
+                clearInterval(countdownInterval);
+                document.getElementById('title').style.display = 'none';
+                document.getElementById('timerBoxes').style.display = 'none';
+                document.getElementById('surprise-msg').style.display = 'block';
+                
+                // Jalankan efek kembang api
+                startFireworks();
+            }
+        }, 1000);
+
+        // --- LOGIKA KEMBANG API (CANVAS) ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.radius = Math.random() * 3 + 1;
+                this.velocity = {
+                    x: (Math.random() - 0.5) * 8,
+                    y: (Math.random() - 0.5) * 8
+                };
+                this.alpha = 1;
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+                this.alpha -= 0.01;
+            }
+        }
+
+        function spawnFirework() {
+            const x = Math.random() * canvas.width;
+            const y = Math.random() * (canvas.height * 0.6);
+            const colors = ['#66fcf1', '#ff4b91', '#ffcd3c', '#1f83ff', '#70e000'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(x, y, randomColor));
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(11, 12, 16, 0.2)'; // Efek jejak pudar
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((particle, index) => {
+                if (particle.alpha > 0) {
+                    particle.update();
+                    particle.draw();
+                } else {
+                    particles.splice(index, 1);
+                }
+            });
+            requestAnimationFrame(animate);
+        }
+
+        function startFireworks() {
+            animate();
+            setInterval(spawnFirework, 600); // Luncurkan kembang api baru setiap 0.6 detik
+        }
+    </script>
+</body>
+</html>
